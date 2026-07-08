@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ご来院ありがとうございました｜大崎オーバルコート歯科・矯正歯科室</title>
+<style>
+  :root{
+    --main:#0a8a8a;      /* 医院カラー（ティール） */
+    --main-d:#077;
+    --ink:#213547;
+    --muted:#6b7c8a;
+    --bg:#f4f9f9;
+    --star:#f5b301;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;font-family:"Hiragino Sans","Yu Gothic",-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;
+    display:flex;justify-content:center;padding:24px 16px;
+  }
+  .card{
+    width:100%;max-width:420px;background:#fff;border-radius:20px;
+    box-shadow:0 8px 30px rgba(0,60,60,.10);padding:32px 24px 28px;
+    text-align:center;
+  }
+  .logo{font-size:13px;color:var(--main-d);font-weight:700;letter-spacing:.04em;}
+  h1{font-size:20px;margin:14px 0 4px;font-weight:800;}
+  .lead{font-size:14px;color:var(--muted);margin:0 0 22px;}
+  .stars{display:flex;justify-content:center;gap:6px;margin:8px 0 4px;}
+  .star{
+    font-size:44px;cursor:pointer;color:#dfe6e6;transition:transform .1s,color .15s;
+    user-select:none;
+  }
+  .star:active{transform:scale(.85);}
+  .star.on{color:var(--star);}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;}
+  .panel{display:none;margin-top:8px;animation:fade .3s ease;}
+  .panel.show{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .big{font-size:17px;font-weight:800;margin:18px 0 6px;}
+  .sub{font-size:14px;color:var(--muted);margin:0 0 20px;}
+  .btn{
+    display:block;width:100%;padding:15px;border:none;border-radius:14px;
+    font-size:16px;font-weight:800;cursor:pointer;text-decoration:none;
+    margin-top:10px;
+  }
+  .btn-main{background:var(--main);color:#fff;}
+  .btn-main:active{background:var(--main-d);}
+  .btn-ghost{background:transparent;color:var(--muted);font-weight:600;font-size:13px;}
+  textarea{
+    width:100%;min-height:110px;border:1.5px solid #d6e2e2;border-radius:12px;
+    padding:12px;font-size:15px;font-family:inherit;resize:vertical;margin-bottom:10px;
+  }
+  input[type=text]{
+    width:100%;border:1.5px solid #d6e2e2;border-radius:12px;padding:12px;
+    font-size:15px;font-family:inherit;margin-bottom:12px;
+  }
+  textarea:focus,input:focus{outline:none;border-color:var(--main);}
+  .thanks{font-size:15px;padding:12px 0;}
+  .foot{font-size:11px;color:#9fb0b0;margin-top:18px;}
+  .google{display:inline-flex;align-items:center;gap:8px;justify-content:center;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">大崎オーバルコート歯科・矯正歯科室</div>
+
+    <!-- 最初の画面：星評価 -->
+    <div id="ask">
+      <h1>本日のご来院は<br>いかがでしたか？</h1>
+      <p class="lead">星をタップしてお聞かせください</p>
+      <div class="stars" id="stars">
+        <span class="star" data-v="1">★</span>
+        <span class="star" data-v="2">★</span>
+        <span class="star" data-v="3">★</span>
+        <span class="star" data-v="4">★</span>
+        <span class="star" data-v="5">★</span>
+      </div>
+      <p class="hint">1〜5でお選びください</p>
+    </div>
+
+    <!-- 高評価（4-5）：Googleへ誘導 -->
+    <div id="high" class="panel">
+      <div class="big">ありがとうございます！</div>
+      <p class="sub">嬉しいお言葉、スタッフ一同の励みになります。<br>よろしければGoogleに一言いただけますか？</p>
+      <a class="btn btn-main google" id="googleLink" href="#" target="_blank" rel="noopener">
+        ⭐ Googleに口コミを書く
+      </a>
+      <a class="btn btn-ghost" href="#" onclick="location.reload();return false;">今回はスキップ</a>
+    </div>
+
+    <!-- 低評価（1-3）：非公開フィードバック -->
+    <div id="low" class="panel">
+      <div class="big">申し訳ありません</div>
+      <p class="sub">ご不便をおかけしました。改善のため、よろしければ詳しくお聞かせください。<br>（内容は院内の改善のみに使用します）</p>
+      <textarea id="fb" placeholder="気になった点・ご要望など"></textarea>
+      <input type="text" id="nm" placeholder="お名前（任意）">
+      <button class="btn btn-main" onclick="sendFeedback()">送信する</button>
+    </div>
+
+    <!-- 送信後 -->
+    <div id="done" class="panel">
+      <div class="big">送信しました</div>
+      <p class="thanks">貴重なご意見をありがとうございました。<br>いただいた声を大切に、改善に努めます。</p>
+    </div>
+
+    <div class="foot">大崎オーバルコート歯科・矯正歯科室</div>
+  </div>
+
+<script>
+  // 大崎オーバルコート歯科・矯正歯科室の口コミ投稿リンク（Place ID実地検証済み 2026-07-08）
+  const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJu7sZ_PaKGGARFubgL7D_20c";
+  // 低評価フィードバックの受け口（GAS Webアプリ / スプレッドシートに追記）
+  const FEEDBACK_ENDPOINT = "https://script.google.com/macros/s/AKfycbxQl8z-LlBcLeMmIxDKMCF7V14gV2Y0-1OEyeI8jS6pRdaNwI_371bjLnuzuJ5XDUfb/exec";
+
+  const stars = document.querySelectorAll('.star');
+  let picked = 0;
+  stars.forEach(s=>{
+    s.addEventListener('click',()=>{
+      picked = +s.dataset.v;
+      stars.forEach(x=>x.classList.toggle('on', +x.dataset.v<=picked));
+      setTimeout(route, 250);
+    });
+  });
+  function show(id){
+    document.getElementById('ask').style.display='none';
+    document.getElementById(id).classList.add('show');
+  }
+  function route(){
+    if(picked>=4){
+      document.getElementById('googleLink').href = GOOGLE_REVIEW_URL;
+      show('high');
+    }else{
+      show('low');
+    }
+  }
+  function sendFeedback(){
+    const text = document.getElementById('fb').value.trim();
+    const name = document.getElementById('nm').value.trim();
+    if(FEEDBACK_ENDPOINT){
+      fetch(FEEDBACK_ENDPOINT,{method:'POST',body:JSON.stringify({stars:picked,text,name})}).catch(()=>{});
+    }
+    document.getElementById('low').classList.remove('show');
+    document.getElementById('done').classList.add('show');
+  }
+</script>
+</body>
+</html>
